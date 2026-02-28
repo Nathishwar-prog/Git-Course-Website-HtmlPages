@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Fundamentals | Hands-on Learning</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --card-bg: rgba(20, 20, 25, 0.6);
+            --accent-primary: #00f2fe;
+            --accent-secondary: #ff007a;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --terminal-bg: #111114;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-blur: blur(20px);
+            --neon-glow: 0 0 25px rgba(0, 242, 254, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* --- Progress Tracking --- */
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.03);
+            z-index: 2000;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+            box-shadow: var(--neon-glow);
+        }
+
+        /* --- Layout --- */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 300px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            padding: 3rem 1.5rem;
+            border-right: 1px solid var(--border-color);
+            background: rgba(5, 5, 5, 0.98);
+            backdrop-filter: var(--glass-blur);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar { display: flex; }
+        }
+
+        .sidebar-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent-primary);
+            margin-bottom: 2.5rem;
+            font-weight: 800;
+        }
+
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: 0.5rem; }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 12px;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.active {
+            color: var(--accent-primary);
+            background: rgba(0, 242, 254, 0.08);
+            font-weight: 600;
+        }
+
+        /* --- Content Area --- */
+        .content-area {
+            flex: 1;
+            padding: 0;
+            max-width: 100%;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 2rem;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 242, 254, 0.05) 0%, transparent 70%);
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.04em;
+            background: linear-gradient(135deg, #fff 40%, var(--accent-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.35rem;
+            color: var(--text-muted);
+            max-width: 800px;
+        }
+
+        /* --- Content Sections --- */
+        section {
+            padding: 6rem 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 32px;
+            padding: 4rem;
+            backdrop-filter: var(--glass-blur);
+            position: relative;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.7);
+        }
+
+        .section-tag {
+            display: inline-flex;
+            padding: 6px 14px;
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--accent-primary);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 2.5rem;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            font-weight: 800;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin: 3rem 0 1.5rem;
+            color: var(--accent-primary);
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+            font-size: 1.15rem;
+            color: #cbd5e1;
+        }
+
+        .analogy-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--accent-secondary);
+            padding: 2.5rem;
+            margin: 3rem 0;
+            border-radius: 0 24px 24px 0;
+        }
+
+        /* --- MacBook Terminal Style --- */
+        .terminal {
+            background: var(--terminal-bg);
+            border-radius: 18px;
+            margin: 2.5rem 0;
+            border: 1px solid rgba(255,255,255,0.06);
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        }
+
+        .terminal-header {
+            background: #1a1a1c;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background: #ff5f57; }
+        .yellow { background: #ffbc2e; }
+        .green { background: #28c840; }
+
+        .terminal-title {
+            margin-left: auto;
+            margin-right: auto;
+            color: #666;
+            font-size: 0.75rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .terminal-body {
+            padding: 30px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            color: #ececec;
+            line-height: 1.6;
+            background: linear-gradient(to bottom right, #111114, #0a0a0c);
+        }
+
+        .prompt { color: var(--accent-primary); margin-right: 12px; font-weight: bold; }
+        .comment { color: #64748b; font-style: italic; }
+        .command { color: #fff; }
+
+        /* --- Visual Mental Models --- */
+        .visual-model {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin: 4rem 0;
+            padding: 3rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .folder-icon {
+            font-size: 4rem;
+            position: relative;
+        }
+
+        .brain-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            filter: blur(25px);
+            opacity: 0.4;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.3); }
+        }
+
+        .flow-diagram {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 2rem;
+        }
+
+        .flow-node {
+            text-align: center;
+            padding: 15px 25px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .flow-node.active {
+            border-color: var(--accent-primary);
+            background: rgba(0, 242, 254, 0.05);
+            color: var(--accent-primary);
+        }
+
+        .flow-arrow { color: var(--text-muted); font-size: 1.5rem; }
+
+        /* --- Habits Tables --- */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .comparison-list {
+            list-style: none;
+        }
+
+        .comparison-item {
+            padding: 1rem;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bad-item { background: rgba(255, 95, 87, 0.05); border: 1px solid rgba(255, 95, 87, 0.2); color: #ff5f57; }
+        .good-item { background: rgba(40, 200, 64, 0.05); border: 1px solid rgba(40, 200, 64, 0.2); color: #28c840; }
+
+        /* --- Utilities --- */
+        .highlight { color: var(--accent-primary); font-weight: 700; }
+        .neon-text { text-shadow: 0 0 10px var(--accent-primary); }
+
+        footer {
+            text-align: center;
+            padding: 6rem 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-container { grid-template-columns: 1fr; }
+            .card { padding: 2.5rem; }
+            .flow-diagram { flex-direction: column; gap: 20px; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="progress-container">
+    <div id="progress-bar"></div>
+</div>
+
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-label">Fundamentals</div>
+        <nav>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#intro" class="nav-link active">Action Start</a></li>
+                <li class="nav-item"><a href="#create" class="nav-link">🏗️ First Project</a></li>
+                <li class="nav-item"><a href="#init" class="nav-link">⚙️ git init</a></li>
+                <li class="nav-item"><a href="#dot-git" class="nav-link">🧬 The .git Brain</a></li>
+                <li class="nav-item"><a href="#add-commit" class="nav-link">➕ Add & Commit</a></li>
+                <li class="nav-item"><a href="#status" class="nav-link">🔍 git status</a></li>
+                <li class="nav-item"><a href="#staging" class="nav-link">➕ Staging Area</a></li>
+                <li class="nav-item"><a href="#snapshots" class="nav-link">💾 Snapshots</a></li>
+                <li class="nav-item"><a href="#timeline" class="nav-link">🧬 History Tracking</a></li>
+                <li class="nav-item"><a href="#workflow" class="nav-link">🔥 Workflow</a></li>
+                <li class="nav-item"><a href="#habits" class="nav-link">✅ Pro Habits</a></li>
+                <li class="nav-item"><a href="#practice" class="nav-link">🧪 Practice Task</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="content-area">
+        <!-- Hero Section -->
+        <section class="hero" id="intro">
+            <div class="section-tag">Module 04</div>
+            <h1 class="hero-title">Git Fundamentals</h1>
+            <p class="hero-subtitle">(Hands-on Learning: From empty folder → real Git project)</p>
+            <p style="margin-top: 2rem; font-size: 1.25rem;">This is where you become a real Git user. <span class="highlight">Not theory. Not definitions. Real action. 🧑‍💻</span></p>
+        </section>
+
+        <!-- Create Your First Project -->
+        <section id="create">
+            <div class="card reveal">
+                <div class="section-tag">Step 01</div>
+                <h2>🏗️ Create Your First Project</h2>
+                
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+                        <div class="terminal-title">bash — setup</div>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="line"><span class="prompt">$</span>mkdir my-project</div>
+                        <div class="line"><span class="prompt">$</span>cd my-project</div>
+                        <div class="line"><span class="prompt">$</span>git init</div>
+                    </div>
+                </div>
+
+                <p>Let’s break this like a mentor, not like a manual 👇</p>
+
+                <div style="margin-top: 3rem;">
+                    <h3 class="highlight">📁 mkdir my-project</h3>
+                    <p><strong>🧠 Meaning:</strong> Creates a new folder.</p>
+                    <p><strong>🌍 Analogy:</strong> Like creating a new notebook 📓 for a new subject.</p>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h3 class="highlight">📂 cd my-project</h3>
+                    <p><strong>🧠 Meaning:</strong> Enter the folder.</p>
+                    <p><strong>🌍 Analogy:</strong> Opening the notebook and getting ready to write.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Git Init Deep Dive -->
+        <section id="init">
+            <div class="card reveal">
+                <div class="section-tag">The Spark</div>
+                <h2>🧠 git init</h2>
+                <p><strong>🧠 Simple Meaning:</strong> Turns a normal folder into a Git-tracked project.</p>
+
+                <h3>⚙️ What Happens Internally (Real Understanding)</h3>
+                <p>When you run:</p>
+                <div class="terminal"><div class="terminal-body">git init</div></div>
+                <p>Git creates a hidden folder:</p>
+                <div class="terminal" style="border-style: dashed; background: rgba(0, 242, 254, 0.02);">
+                    <div class="terminal-body">.git/</div>
+                </div>
+                <p class="highlight" style="font-size: 1.5rem; text-align: center;">This is the brain of Git 🧠</p>
+            </div>
+        </section>
+
+        <!-- The .git Folder -->
+        <section id="dot-git">
+            <div class="card reveal">
+                <div class="section-tag">The Architecture</div>
+                <h2>🧬 What .git Folder Means</h2>
+                <div class="analogy-box">
+                    <p class="highlight">Simple Truth:</p>
+                    <p style="font-size: 1.4rem; color: #fff;">.git = Git’s database + memory + history + brain + control system</p>
+                </div>
+
+                <p>It contains:</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+                    <div class="flow-node">All commits</div>
+                    <div class="flow-node">All history</div>
+                    <div class="flow-node">All branches</div>
+                    <div class="flow-node">All configs</div>
+                    <div class="flow-node">All tracking data</div>
+                    <div class="flow-node">All snapshots</div>
+                    <div class="flow-node">All metadata</div>
+                </div>
+
+                <div class="visual-model">
+                    <div class="folder-icon">
+                        📁<div class="brain-glow"></div>
+                    </div>
+                    <h4 class="highlight">🌍 Real-World Analogy:</h4>
+                    <p style="text-align: center;">.git folder is like the <strong>black box in an airplane</strong> ✈️. Everything is recorded inside it.</p>
+                </div>
+
+                <div style="background: rgba(255, 95, 87, 0.1); border-left: 4px solid #ff5f57; padding: 2rem; border-radius: 0 16px 16px 0;">
+                    <h4 style="color: #ff5f57; margin-bottom: 10px;">⚠️ Important Rule:</h4>
+                    <ul style="list-style: none;">
+                        <li>❌ Delete .git → Project loses Git</li>
+                        <li>❌ Corrupt .git → History lost</li>
+                        <li><span style="color: #28c840;">✅ .git = soul of the repository</span></li>
+                    </ul>
+                </div>
+
+                <div class="visual-model" style="margin-top: 3rem;">
+                    <h3 class="neon-text">🧠 Mental Model</h3>
+                    <p style="font-size: 1.5rem; color: #fff;">Normal folder + git init = <span class="highlight">Smart folder with memory</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add & Commit -->
+        <section id="add-commit">
+            <div class="card reveal">
+                <div class="section-tag">The Save Point</div>
+                <h2>➕ Add & Commit (Making First Save Point)</h2>
+                <p>Now run:</p>
+                <div class="terminal">
+                    <div class="terminal-body">
+                        <div class="line"><span class="prompt">$</span>git status</div>
+                        <div class="line"><span class="prompt">$</span>git add .</div>
+                        <div class="line"><span class="prompt">$</span>git commit -m <span style="color: #28c840;">"Initial project setup"</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status & Staging -->
+        <section id="status">
+            <div class="card reveal">
+                <div class="section-tag">Dashboard</div>
+                <h2>🔍 git status</h2>
+                <p><strong>🧠 Meaning:</strong> Shows current state of your project. It tells:</p>
+                <ul style="list-style: none; margin-left: 1rem; color: var(--text-muted);">
+                    <li>• What files changed</li>
+                    <li>• What files are staged</li>
+                    <li>• What files are untracked</li>
+                    <li>• What is ready to commit</li>
+                </ul>
+
+                <div class="analogy-box">
+                    <h4 class="highlight">🌍 Analogy:</h4>
+                    <p>Dashboard of your car 🚗</p>
+                    <p>Shows speed, fuel, warning lights.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="staging">
+            <div class="card reveal">
+                <div class="section-tag">The Waiting Area</div>
+                <h2>➕ git add .</h2>
+                <p><strong>🧠 Simple Meaning:</strong> Tell Git: “I want to save these files.”</p>
+
+                <h3 class="highlight">🧠 Staging Area (Super Important Concept)</h3>
+                <p><strong>Simple Definition:</strong> The staging area is a waiting area before commit.</p>
+
+                <div class="visual-model">
+                    <h4 class="highlight">🌍 Analogy: Shopping cart 🛒</h4>
+                    <p>You pick items (files) → Put in cart (stage) → Then checkout (commit)</p>
+                    <div class="flow-diagram">
+                        <div class="flow-node">Files</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-node active">Staging Area</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-node">Commit</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-node">History</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Snapshots -->
+        <section id="snapshots">
+            <div class="card reveal">
+                <div class="section-tag">Permanent Save</div>
+                <h2>💾 git commit -m "Initial project setup"</h2>
+                <p><strong>🧠 Simple Meaning:</strong> Save a permanent snapshot of your project.</p>
+
+                <h3 class="highlight">📸 Snapshot Concept</h3>
+                <p>Git does <strong>NOT</strong> save file changes. Git saves <strong>snapshots</strong> of the project state.</p>
+
+                <div class="analogy-box" style="border-color: var(--accent-primary);">
+                    <h4 class="highlight">🌍 Analogy: Camera photos 📷</h4>
+                    <p>Each photo = full scene at that moment. Not just the differences.</p>
+                </div>
+
+                <p><strong>Meaning:</strong> Each commit = full project snapshot in time.</p>
+            </div>
+        </section>
+
+        <!-- Timeline -->
+        <section id="timeline">
+            <div class="card reveal">
+                <div class="section-tag">The Record</div>
+                <h2>🧬 History Tracking</h2>
+                <p>Git now has:</p>
+                <div class="terminal" style="border-color: var(--accent-primary);">
+                    <div class="terminal-body">
+                        Commit 1:<br>
+                        - Time<br>
+                        - Author<br>
+                        - Message<br>
+                        - Project snapshot
+                    </div>
+                </div>
+                <p>Then future commits:</p>
+                <div style="display: flex; gap: 15px; overflow-x: auto; padding-bottom: 20px;">
+                    <div class="flow-node">Commit 2 → snapshot</div>
+                    <div class="flow-node">Commit 3 → snapshot</div>
+                    <div class="flow-node">Commit 4 → snapshot</div>
+                </div>
+                <p class="highlight" style="text-align: center; margin-top: 1rem;">This creates a timeline of your project ⏳</p>
+                
+                <div class="visual-model">
+                    <h3 class="neon-text">🧠 Visual Mental Model</h3>
+                    <div class="flow-diagram" style="flex-direction: column; gap: 10px;">
+                        <div class="flow-node">Working Folder</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-node">Staging Area</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-node">Commit</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-node">Git History</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-node">Project Timeline</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mentor Tips & Workflow -->
+        <section id="workflow">
+            <div class="card reveal">
+                <h3 class="highlight">🧑‍🏫 Mentor Explanation</h3>
+                <p>Most beginners think: <span style="text-decoration: line-through; opacity: 0.6;">Git stores file changes.</span></p>
+                <p style="font-size: 1.5rem; color: #fff;">Wrong. Git stores: <span class="highlight">Project states over time.</span></p>
+                <p>This is why Git is powerful.</p>
+
+                <div class="terminal" style="margin-top: 4rem;">
+                    <div class="terminal-header">
+                        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+                        <div class="terminal-title">The Real Loop</div>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="line" style="color: var(--accent-primary);">🔥 Real Developer Workflow</div>
+                        <div class="line">code</div>
+                        <div class="line">→ git status</div>
+                        <div class="line">→ git add .</div>
+                        <div class="line">→ git commit -m "meaningful message"</div>
+                    </div>
+                </div>
+                <p style="text-align: center; font-style: italic; opacity: 0.6;">Repeated hundreds of times in real jobs.</p>
+            </div>
+        </section>
+
+        <section id="habits">
+            <div class="card reveal">
+                <div class="section-tag">Professionalism</div>
+                <h2>Professional Habits</h2>
+                <div class="comparison-container">
+                    <div>
+                        <h4 style="color: #ff5f57; margin-bottom: 1.5rem;">❌ Common Beginner Mistakes</h4>
+                        <ul class="comparison-list">
+                            <li class="comparison-item bad-item">Skipping git status</li>
+                            <li class="comparison-item bad-item">Random commit messages</li>
+                            <li class="comparison-item bad-item">One big commit for everything</li>
+                            <li class="comparison-item bad-item">No logical structure</li>
+                            <li class="comparison-item bad-item">No clean history</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: #28c840; margin-bottom: 1.5rem;">✅ Pro Habits</h4>
+                        <ul class="comparison-list">
+                            <li class="comparison-item good-item">Small commits</li>
+                            <li class="comparison-item good-item">Clear messages</li>
+                            <li class="comparison-item good-item">Logical grouping</li>
+                            <li class="comparison-item good-item">Frequent commits</li>
+                            <li class="comparison-item good-item">Clean history</li>
+                            <li class="comparison-item good-item">Atomic changes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Task -->
+        <section id="practice">
+            <div class="card reveal">
+                <div class="section-tag">Action Phase</div>
+                <h2>🧪 Practice Task (Do This Now)</h2>
+                <p>1️⃣ Create folder | 2️⃣ Init git</p>
+                <p>3️⃣ Create a file:</p>
+                <div class="terminal"><div class="terminal-body">touch index.html</div></div>
+                <p>4️⃣ Add content:</p>
+                <div class="terminal"><div class="terminal-body">&lt;h1&gt;Hello Git&lt;/h1&gt;</div></div>
+                <p>5️⃣ Run:</p>
+                <div class="terminal">
+                    <div class="terminal-body">
+                        <div class="line">git status</div>
+                        <div class="line">git add .</div>
+                        <div class="line">git commit -m "Add initial HTML file"</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="card reveal" style="border-color: var(--accent-primary); text-align: center;">
+                <h3 class="highlight">🎯 Learning Lock-In Thought</h3>
+                <p style="font-size: 1.2rem;">If you understand:</p>
+                <p><span class="highlight">.git = brain</span> | <span class="highlight">staging = waiting area</span></p>
+                <p><span class="highlight">commit = snapshot</span> | <span class="highlight">history = timeline</span></p>
+                <p class="highlight neon-text" style="font-size: 1.8rem; margin-top: 1rem;">👉 You understand Git fundamentals correctly.</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 Hands-on Git Lab. Premium Educational Resource.</p>
+        </footer>
+    </main>
+</div>
+
+<script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    window.onload = () => {
+        // Hero animation
+        gsap.from(".hero-title", { opacity: 0, x: -50, duration: 1.2, ease: "power4.out" });
+        gsap.from(".hero-subtitle", { opacity: 0, x: 50, duration: 1.2, delay: 0.3, ease: "power4.out" });
+
+        // Scroll Progress
+        window.onscroll = () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            updateActiveLink();
+        };
+
+        // Reveal animations
+        gsap.utils.toArray(".reveal").forEach(card => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                opacity: 0,
+                y: 60,
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+    };
+
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    function updateActiveLink() {
+        let current = "";
+        sections.forEach((section) => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 250) {
+                current = section.getAttribute("id");
+            }
+        });
+
+        navLinks.forEach((link) => {
+            link.classList.remove("active");
+            if (link.getAttribute("href").includes(current)) {
+                link.classList.add("active");
+            }
+        });
+    }
+</script>
+</body>
+</html>

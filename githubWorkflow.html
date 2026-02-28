@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Workflow | Real Developer Flow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #030303;
+            --card-bg: rgba(15, 15, 20, 0.7);
+            --accent-primary: #00f2fe;
+            --accent-secondary: #00ff95;
+            --accent-glow: rgba(0, 242, 254, 0.15);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --terminal-bg: #0a0a0c;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-blur: blur(25px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* --- Global UI --- */
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            z-index: 2000;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            box-shadow: 0 0 20px var(--accent-primary);
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Sticky Sidebar --- */
+        .sidebar {
+            width: 320px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            padding: 3.5rem 2rem;
+            border-right: 1px solid var(--border-color);
+            background: rgba(3, 3, 3, 0.95);
+            backdrop-filter: var(--glass-blur);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar { display: flex; }
+        }
+
+        .sidebar-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--accent-primary);
+            margin-bottom: 2.5rem;
+            font-weight: 800;
+            opacity: 0.8;
+        }
+
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: 0.6rem; }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            color: var(--accent-primary);
+            background: rgba(0, 242, 254, 0.06);
+            font-weight: 600;
+        }
+
+        /* --- Content Layout --- */
+        .content-area {
+            flex: 1;
+            padding: 0;
+            max-width: 100%;
+        }
+
+        section {
+            padding: 6rem 2.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- Hero --- */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 255, 149, 0.06) 0%, transparent 70%);
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -0.04em;
+            background: linear-gradient(to bottom, #fff 40%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.35rem;
+            color: var(--text-muted);
+            max-width: 800px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 36px;
+            padding: 4.5rem;
+            backdrop-filter: var(--glass-blur);
+            position: relative;
+            box-shadow: 0 60px 120px -30px rgba(0,0,0,0.8);
+        }
+
+        /* --- MacBook Terminal --- */
+        .terminal {
+            background: var(--terminal-bg);
+            border-radius: 20px;
+            margin: 3rem 0;
+            border: 1px solid rgba(255,255,255,0.06);
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+        }
+
+        .terminal-header {
+            background: #161618;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background: #ff5f57; }
+        .yellow { background: #ffbc2e; }
+        .green { background: #28c840; }
+
+        .terminal-body {
+            padding: 32px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.05rem;
+            color: #ececec;
+            line-height: 1.7;
+        }
+
+        .prompt { color: var(--accent-primary); margin-right: 15px; }
+        .string { color: var(--accent-secondary); }
+
+        /* --- Professional Workflow Loop --- */
+        .workflow-loop {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin: 4rem 0;
+        }
+
+        .loop-circle {
+            width: 300px;
+            height: 300px;
+            border: 2px dashed var(--accent-primary);
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .loop-item {
+            position: absolute;
+            background: var(--bg-dark);
+            border: 1px solid var(--accent-primary);
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 0 20px var(--accent-glow);
+            animation: counter-rotate 20s linear infinite;
+        }
+
+        @keyframes counter-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+
+        .loop-item:nth-child(1) { top: -15px; }
+        .loop-item:nth-child(2) { right: -30px; top: 50%; transform: translateY(-50%); }
+        .loop-item:nth-child(3) { bottom: -15px; }
+        .loop-item:nth-child(4) { left: -30px; top: 50%; transform: translateY(-50%); }
+
+        /* --- Scenarios --- */
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .scenario-card {
+            padding: 2.5rem;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chaos { background: rgba(255, 95, 87, 0.03); border-color: rgba(255, 95, 87, 0.2); }
+        .success { background: rgba(0, 255, 149, 0.03); border-color: rgba(0, 255, 149, 0.2); }
+
+        .scenario-card h4 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scenario-card ul {
+            list-style: none;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .scenario-card li { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+
+        /* --- Visual Model Flow --- */
+        .flow-model {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 4rem 0;
+            background: rgba(255,255,255,0.02);
+            padding: 3rem;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .flow-node {
+            background: rgba(255,255,255,0.05);
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .flow-arrow { color: var(--text-muted); font-size: 1.5rem; font-weight: bold; }
+
+        /* --- Utils --- */
+        .section-tag {
+            display: inline-flex;
+            padding: 6px 14px;
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--accent-primary);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+
+        .analogy-box {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 4px solid var(--accent-primary);
+            padding: 2rem;
+            margin: 3rem 0;
+            border-radius: 0 20px 20px 0;
+        }
+
+        .highlight { color: var(--accent-primary); font-weight: 700; }
+        .accent-text { color: var(--accent-secondary); }
+
+        footer {
+            text-align: center;
+            padding: 5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            opacity: 0.4;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .scenario-grid { grid-template-columns: 1fr; }
+            .flow-model { flex-direction: column; gap: 20px; }
+            .flow-arrow { transform: rotate(90deg); }
+            .card { padding: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="progress-container">
+    <div id="progress-bar"></div>
+</div>
+
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-label">Module 05</div>
+        <nav>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#intro" class="nav-link active">Developer Flow</a></li>
+                <li class="nav-item"><a href="#step-by-step" class="nav-link">Step-by-Step Cycle</a></li>
+                <li class="nav-item"><a href="#connect" class="nav-link">Connect to GitHub</a></li>
+                <li class="nav-item"><a href="#daily-loop" class="nav-link">Daily Loop</a></li>
+                <li class="nav-item"><a href="#why-matters" class="nav-link">Why This Matters</a></li>
+                <li class="nav-item"><a href="#company" class="nav-link">Company Scenario</a></li>
+                <li class="nav-item"><a href="#mental-model" class="nav-link">Mental Model</a></li>
+                <li class="nav-item"><a href="#practice" class="nav-link">Practice Task</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="content-area">
+        <!-- Hero Section -->
+        <section class="hero" id="intro">
+            <div class="section-tag">Industry Workflow</div>
+            <h1 class="hero-title">GitHub Workflow</h1>
+            <p class="hero-subtitle">(How real developers work every day in companies)</p>
+            <p style="margin-top: 2rem; font-size: 1.2rem;">This is the professional Git life cycle. <span class="highlight">Not tutorial flow — real industry flow. 🧑‍💻</span></p>
+        </section>
+
+        <!-- Step by Step -->
+        <section id="step-by-step">
+            <div class="card reveal">
+                <div class="section-tag">Local → Cloud</div>
+                <h2>🌍 Step-by-Step: From Local Project → GitHub</h2>
+                
+                <h3 style="margin-top: 3rem;" class="highlight">1️⃣ Create GitHub Repository</h3>
+                <p><strong>What you do:</strong></p>
+                <ul style="list-style: none; margin-left: 1rem; color: var(--text-muted);">
+                    <li>• Go to GitHub</li>
+                    <li>• Click New Repository</li>
+                    <li>• Name it (e.g. my-project)</li>
+                    <li>• Click Create</li>
+                </ul>
+                <div class="analogy-box">
+                    <p><strong>🧠 Meaning:</strong> You created an online home for your project.</p>
+                </div>
+
+                <div id="connect">
+                    <h3 class="highlight">🔗 2️⃣ Connect Local Project to GitHub</h3>
+                    <div class="terminal">
+                        <div class="terminal-header">
+                            <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+                            <div style="margin-left: auto; color: #555; font-size: 0.75rem;">zsh — git remote</div>
+                        </div>
+                        <div class="terminal-body">
+                            <span class="prompt">$</span>git remote add origin <span class="string">https://github.com/username/repo.git</span>
+                        </div>
+                    </div>
+                    <p><strong>🧠 Simple Meaning:</strong> Connect your local project to the GitHub repo.</p>
+                    <div class="analogy-box">
+                        <p><strong>🌍 Analogy:</strong> Like linking your laptop folder to Google Drive ☁️. Now they are connected.</p>
+                    </div>
+                    <p style="text-align: center; font-size: 1.2rem;">Mental Model: <span class="highlight">Local project ↔ GitHub repo</span></p>
+                </div>
+
+                <div style="margin-top: 4rem;">
+                    <h3 class="highlight">🌿 3️⃣ Set Main Branch</h3>
+                    <div class="terminal">
+                        <div class="terminal-body">
+                            <span class="prompt">$</span>git branch -M main
+                        </div>
+                    </div>
+                    <p><strong>🧠 Simple Meaning:</strong> Rename your main working branch to main.</p>
+                    <p><strong>🌍 Why:</strong> Industry standard branch name is now main (not master anymore).</p>
+                </div>
+
+                <div style="margin-top: 4rem;">
+                    <h3 class="highlight">⬆️ 4️⃣ Upload Project to GitHub</h3>
+                    <div class="terminal">
+                        <div class="terminal-body">
+                            <span class="prompt">$</span>git push -u origin main
+                        </div>
+                    </div>
+                    <p><strong>🧠 Simple Meaning:</strong> Upload your local code to GitHub.</p>
+                    <div class="terminal" style="background: rgba(255,255,255,0.02); box-shadow: none;">
+                        <div class="terminal-body" style="padding: 20px; font-size: 0.9rem;">
+                            <span class="highlight">push</span> → upload<br>
+                            <span class="highlight">origin</span> → GitHub repo<br>
+                            <span class="highlight">main</span> → main branch<br>
+                            <span class="highlight">-u</span> → remember this connection for future pushes
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 4rem; text-align: center;">
+                    <h3 class="accent-text">🎉 Result: Your project is now:</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 1.5rem;">
+                        <div class="flow-node">✅ Online</div>
+                        <div class="flow-node">✅ Backed up</div>
+                        <div class="flow-node">✅ Shareable</div>
+                        <div class="flow-node">✅ Collaborative</div>
+                        <div class="flow-node">✅ Professional</div>
+                        <div class="flow-node">✅ Cloud stored</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Loop -->
+        <section id="daily-loop">
+            <div class="card reveal">
+                <div class="section-tag">Daily Heartbeat</div>
+                <h2>🔁 Daily Developer Workflow (Real Life Flow)</h2>
+                <p>This is what developers do every single day:</p>
+
+                <div class="terminal">
+                    <div class="terminal-body">
+                        <div class="line"><span class="prompt">$</span>git pull</div>
+                        <div class="line"><span class="prompt">$</span>git add .</div>
+                        <div class="line"><span class="prompt">$</span>git commit -m <span class="string">"feature update"</span></div>
+                        <div class="line"><span class="prompt">$</span>git push</div>
+                    </div>
+                </div>
+
+                <p>Let’s decode this like a pro mentor 👇</p>
+
+                <div class="workflow-loop">
+                    <div class="loop-circle">
+                        <div class="loop-item">⬇️ git pull</div>
+                        <div class="loop-item">➕ git add .</div>
+                        <div class="loop-item">💾 git commit</div>
+                        <div class="loop-item">⬆️ git push</div>
+                        <div style="animation: none; color: #fff; font-weight: 800; font-size: 1.2rem; transform: rotate(0deg) !important;">CODE</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="analogy-box">
+                        <h4 class="highlight">⬇️ git pull</h4>
+                        <p style="font-size: 0.9rem;"><strong>Meaning:</strong> Get latest changes from GitHub.<br><strong>Real-world:</strong> Always sync with team before working.</p>
+                    </div>
+                    <div class="analogy-box">
+                        <h4 class="highlight">➕ git add .</h4>
+                        <p style="font-size: 0.9rem;"><strong>Meaning:</strong> Select changes to save.</p>
+                    </div>
+                    <div class="analogy-box">
+                        <h4 class="highlight">💾 git commit</h4>
+                        <p style="font-size: 0.9rem;"><strong>Meaning:</strong> Save your work as a snapshot.</p>
+                    </div>
+                    <div class="analogy-box">
+                        <h4 class="highlight">⬆️ git push</h4>
+                        <p style="font-size: 0.9rem;"><strong>Meaning:</strong> Upload your work to GitHub.</p>
+                    </div>
+                </div>
+
+                <h3 class="highlight" style="text-align: center; margin-top: 3rem;">🔄 Real Developer Loop</h3>
+                <p style="text-align: center; font-size: 1.4rem; font-weight: 700;">Pull → Code → Add → Commit → Push → Repeat</p>
+                <p style="text-align: center; color: #ff3366;">This is the heartbeat of development ❤️</p>
+            </div>
+        </section>
+
+        <!-- Why Matters -->
+        <section id="why-matters">
+            <div class="card reveal">
+                <div class="section-tag">Value Proposition</div>
+                <h2>🧠 Why This Flow Matters in Real Jobs</h2>
+                <p>🏢 <strong>In Companies:</strong></p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 2rem;">
+                    <div class="flow-node">🔐 Safety</div>
+                    <div class="flow-node">🤝 Collaboration</div>
+                    <div class="flow-node">📜 Accountability</div>
+                    <div class="flow-node">🔁 Continuous Integration</div>
+                    <div class="flow-node">📈 Productivity</div>
+                </div>
+
+                <div class="analogy-box">
+                    <ul style="list-style: none; color: var(--text-muted); font-size: 0.95rem;">
+                        <li><span class="highlight">Safety:</span> Code is backed up. No data loss. No fear of crashes.</li>
+                        <li><span class="highlight">Collaboration:</span> Multiple devs work together. No overwriting. No conflicts chaos.</li>
+                        <li><span class="highlight">Accountability:</span> Who wrote what. When it was written. Why it was written.</li>
+                        <li><span class="highlight">CI/CD:</span> CI/CD pipelines use GitHub. Automated testing/deployments.</li>
+                        <li><span class="highlight">Productivity:</span> Parallel development. Faster releases. Clean structure.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Company Scenario -->
+        <section id="company">
+            <div class="card reveal">
+                <div class="section-tag">Reality Check</div>
+                <h2>💼 Real Company Scenario</h2>
+                <p>Imagine 10 developers:</p>
+                
+                <div class="scenario-grid">
+                    <div class="scenario-card chaos">
+                        <h4 style="color: #ff5f57;">If no GitHub:</h4>
+                        <ul>
+                            <li>❌ Chaos</li>
+                            <li>❌ Conflicts</li>
+                            <li>❌ Lost code</li>
+                            <li>❌ Overwrites</li>
+                            <li>❌ Confusion</li>
+                            <li>❌ No control</li>
+                        </ul>
+                    </div>
+                    <div class="scenario-card success">
+                        <h4 style="color: #00ff95;">With GitHub:</h4>
+                        <ul>
+                            <li>✅ Structured flow</li>
+                            <li>✅ Safe merging</li>
+                            <li>✅ Controlled changes</li>
+                            <li>✅ Code review</li>
+                            <li>✅ PR system</li>
+                            <li>✅ Clean releases</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mentor Truth -->
+        <section id="mental-model">
+            <div class="card reveal" style="border-color: var(--accent-primary);">
+                <h3 class="highlight">🧑‍🏫 Mentor Truth</h3>
+                <p>Companies don’t hire developers for: <strong>“Can you code?”</strong></p>
+                <p>They hire for: <span class="highlight">“Can you work in a team system?”</span></p>
+                <p style="margin-top: 10px;">GitHub workflow = team system</p>
+
+                <div class="flow-model">
+                    <div class="flow-node">Local work</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Git</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">GitHub</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Team</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">CI/CD</div>
+                </div>
+
+                <p style="text-align: center; font-size: 1.3rem;">GitHub is not storage. <span class="highlight">GitHub is workflow infrastructure.</span></p>
+            </div>
+        </section>
+
+        <!-- Final Thoughts -->
+        <section>
+            <div class="card reveal">
+                <h3 class="accent-text">🔥 Why This Makes You Industry-Ready</h3>
+                <p>If you master this flow:</p>
+                <ul style="list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 1rem;">
+                    <li>• You can join any team</li>
+                    <li>• You can handle any repo</li>
+                    <li>• You understand DevOps</li>
+                    <li>• You can adapt to any company</li>
+                    <li>• You work on any project</li>
+                    <li>• You understand collaboration</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Practice Task -->
+        <section id="practice">
+            <div class="card reveal">
+                <div class="section-tag">Lab Practice</div>
+                <h2>🧪 Practice Task (Real Simulation)</h2>
+                <p>Simulate real dev life:</p>
+                <p>1️⃣ Make change in file</p>
+                <p>2️⃣ Run:</p>
+                <div class="terminal">
+                    <div class="terminal-body">
+                        <div class="line">git pull</div>
+                        <div class="line">git add .</div>
+                        <div class="line">git commit -m "Update homepage content"</div>
+                        <div class="line">git push</div>
+                    </div>
+                </div>
+                <p>3️⃣ Check GitHub → see commit online</p>
+
+                <div class="terminal" style="margin-top: 3rem; background: linear-gradient(rgba(0, 242, 254, 0.05), transparent);">
+                    <div class="terminal-body" style="text-align: center; padding: 4rem;">
+                        <h2 style="color: #fff;">🎯 Identity Shift</h2>
+                        <div style="display: flex; justify-content: center; gap: 40px; margin-top: 2rem;">
+                            <div>
+                                <p style="opacity: 0.4; font-size: 0.8rem;">Before GitHub</p>
+                                <p>“I code alone.”</p>
+                            </div>
+                            <div class="flow-arrow">→</div>
+                            <div>
+                                <p class="highlight" style="font-size: 0.8rem;">After GitHub</p>
+                                <p class="highlight">“I build systems with people.”</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 Professional GitHub Workflow Module. Premium Educational Content.</p>
+        </footer>
+    </main>
+</div>
+
+<script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    window.onload = () => {
+        // Hero animation
+        gsap.from(".hero-title", { opacity: 0, y: 50, duration: 1, ease: "power4.out" });
+        gsap.from(".hero-subtitle", { opacity: 0, y: 30, duration: 1, delay: 0.3, ease: "power4.out" });
+
+        // Scroll Progress
+        window.onscroll = () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            updateActiveLink();
+        };
+
+        // Reveal animations
+        gsap.utils.toArray(".reveal").forEach(card => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                opacity: 0,
+                y: 60,
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+    };
+
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    function updateActiveLink() {
+        let current = "";
+        sections.forEach((section) => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 300) {
+                current = section.getAttribute("id");
+            }
+        });
+
+        navLinks.forEach((link) => {
+            link.classList.remove("active");
+            if (link.getAttribute("href").includes(current)) {
+                link.classList.add("active");
+            }
+        });
+    }
+</script>
+</body>
+</html>

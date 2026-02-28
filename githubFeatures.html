@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Features | Product Engineering Ecosystem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #020205;
+            --card-bg: rgba(18, 18, 24, 0.8);
+            --accent-primary: #00f2fe;
+            --accent-features: #3b82f6;
+            --accent-automation: #8b5cf6;
+            --accent-success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --terminal-bg: #0d0d0f;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-blur: blur(25px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* --- Progress Bar --- */
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            z-index: 2000;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-automation), var(--accent-primary));
+            box-shadow: 0 0 15px var(--accent-primary);
+        }
+
+        /* --- Layout --- */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 320px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            padding: 3.5rem 2rem;
+            border-right: 1px solid var(--border-color);
+            background: rgba(2, 2, 5, 0.95);
+            backdrop-filter: var(--glass-blur);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar { display: flex; }
+        }
+
+        .sidebar-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--accent-automation);
+            margin-bottom: 2.5rem;
+            font-weight: 800;
+        }
+
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: 0.6rem; }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-link.active {
+            color: var(--accent-primary);
+            background: rgba(0, 242, 254, 0.06);
+            font-weight: 600;
+        }
+
+        /* --- Content Area --- */
+        .content-area {
+            flex: 1;
+            padding: 0;
+            max-width: 100%;
+        }
+
+        section {
+            padding: 6rem 2.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- Hero --- */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, #fff 40%, var(--accent-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.35rem;
+            color: var(--text-muted);
+            max-width: 800px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 36px;
+            padding: 4rem;
+            backdrop-filter: var(--glass-blur);
+            position: relative;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.8);
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            display: inline-flex;
+            padding: 6px 14px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-primary);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+
+        /* --- MacBook Terminal --- */
+        .terminal {
+            background: var(--terminal-bg);
+            border-radius: 20px;
+            margin: 2rem 0;
+            border: 1px solid rgba(255,255,255,0.06);
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .terminal-header {
+            background: #1c1c1e;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background: #ff5f57; }
+        .yellow { background: #ffbc2e; }
+        .green { background: #28c840; }
+
+        .terminal-title {
+            margin-left: auto;
+            margin-right: auto;
+            color: #555;
+            font-size: 0.75rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .terminal-body {
+            padding: 28px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+
+        /* --- UI Components --- */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .feature-item {
+            padding: 2.5rem;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .analogy-box {
+            background: rgba(59, 130, 246, 0.05);
+            border-left: 4px solid var(--accent-primary);
+            padding: 2rem;
+            margin: 2.5rem 0;
+            border-radius: 0 20px 20px 0;
+        }
+
+        /* --- Kanban Board Visual --- */
+        .kanban-visual {
+            display: flex;
+            gap: 15px;
+            margin: 2rem 0;
+            overflow-x: auto;
+            padding-bottom: 15px;
+        }
+
+        .kanban-column {
+            min-width: 180px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .kanban-column h5 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .kanban-card {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- Action Flow --- */
+        .action-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.2);
+            padding: 2rem;
+            border-radius: 20px;
+            margin: 2rem 0;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .flow-node {
+            background: var(--accent-automation);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .flow-arrow { color: var(--text-muted); font-weight: bold; }
+
+        /* --- Table Styling --- */
+        .mapping-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin: 3rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        /* --- Utils --- */
+        .highlight { color: var(--accent-primary); font-weight: 700; }
+        .success-text { color: var(--accent-success); }
+        .automation-text { color: var(--accent-automation); }
+        .mt-4 { margin-top: 1.5rem; }
+
+        footer {
+            text-align: center;
+            padding: 5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            opacity: 0.4;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .card { padding: 2.5rem; }
+            .action-flow { flex-direction: column; gap: 15px; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="progress-container">
+    <div id="progress-bar"></div>
+</div>
+
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-label">Module 08</div>
+        <nav>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#intro" class="nav-link active">GitHub Ecosystem</a></li>
+                <li class="nav-item"><a href="#issues" class="nav-link">🐞 Issues</a></li>
+                <li class="nav-item"><a href="#projects" class="nav-link">📊 Projects</a></li>
+                <li class="nav-item"><a href="#actions" class="nav-link">⚙️ Actions (CI/CD)</a></li>
+                <li class="nav-item"><a href="#wiki" class="nav-link">📚 Wiki</a></li>
+                <li class="nav-item"><a href="#releases" class="nav-link">🚀 Releases & Tags</a></li>
+                <li class="nav-item"><a href="#mental-model" class="nav-link">Mental Model</a></li>
+                <li class="nav-item"><a href="#mapping" class="nav-link">Company Mapping</a></li>
+                <li class="nav-item"><a href="#practice" class="nav-link">Mini Practice</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="content-area">
+        <!-- Hero -->
+        <section class="hero" id="intro">
+            <div class="section-tag">Product Engineering</div>
+            <h1 class="hero-title">GitHub Features</h1>
+            <p class="hero-subtitle">(Not just code hosting — full software ecosystem)</p>
+            <p style="margin-top: 2rem; font-size: 1.2rem; max-width: 700px;">GitHub is not a storage platform. <span class="highlight">GitHub is a software operating system for teams. 🧠🏗️</span></p>
+            <p class="mt-4" style="opacity: 0.7;">These features are what turn code into real products.</p>
+        </section>
+
+        <!-- Issues -->
+        <section id="issues">
+            <div class="card reveal">
+                <div class="section-tag">Task Tracking</div>
+                <h2>🐞 Issues</h2>
+                <h3>🧠 Simple Meaning:</h3>
+                <p>Issues are tasks, bugs, ideas, and discussions for a project.</p>
+
+                <div class="analogy-box">
+                    <h4 class="highlight">🌍 Real-world analogy:</h4>
+                    <p>To-do board + complaint box + idea notebook 📝</p>
+                </div>
+
+                <h3>🧪 Use Cases:</h3>
+                <div class="feature-grid" style="margin-top: 1rem;">
+                    <div class="feature-item" style="padding: 1.5rem;">Bug tracking</div>
+                    <div class="feature-item" style="padding: 1.5rem;">Feature requests</div>
+                    <div class="feature-item" style="padding: 1.5rem;">Task management</div>
+                    <div class="feature-item" style="padding: 1.5rem;">Planning</div>
+                    <div class="feature-item" style="padding: 1.5rem;">User feedback</div>
+                    <div class="feature-item" style="padding: 1.5rem;">Roadmap items</div>
+                </div>
+
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+                        <div class="terminal-title">github — active issues</div>
+                    </div>
+                    <div class="terminal-body">
+                        <div style="color: #ff5f57;">Issue #142: "Login button not working on mobile"</div>
+                        <div style="color: var(--accent-primary);">Issue #143: "Add dark mode"</div>
+                        <div style="color: var(--accent-success);">Issue #144: "Improve API response time"</div>
+                    </div>
+                </div>
+
+                <div class="analogy-box" style="border-color: var(--accent-features);">
+                    <h4 class="highlight">🧠 Professional Use:</h4>
+                    <p>Companies use Issues as: <strong>Jira alternative • Sprint planning • Task tracking • Dev planning • Roadmap management</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects -->
+        <section id="projects">
+            <div class="card reveal">
+                <div class="section-tag">Management</div>
+                <h2>📊 Projects</h2>
+                <h3>🧠 Simple Meaning:</h3>
+                <p>Projects = visual workflow boards for managing work.</p>
+
+                <div class="analogy-box">
+                    <h4 class="highlight">🌍 Analogy:</h4>
+                    <p>Trello / Jira board 📋</p>
+                </div>
+
+                <div class="kanban-visual">
+                    <div class="kanban-column">
+                        <h5>To Do</h5>
+                        <div class="kanban-card">Design Hero UI</div>
+                        <div class="kanban-card">Fix Navbar Bug</div>
+                    </div>
+                    <div class="kanban-column">
+                        <h5>In Progress</h5>
+                        <div class="kanban-card">API Integration</div>
+                    </div>
+                    <div class="kanban-column">
+                        <h5>Review</h5>
+                        <div class="kanban-card">Auth System PR</div>
+                    </div>
+                    <div class="kanban-column">
+                        <h5>Done</h5>
+                        <div class="kanban-card">Setup Repo</div>
+                    </div>
+                </div>
+
+                <h3>🧪 Use Cases:</h3>
+                <p>Sprint planning • Task tracking • Feature planning • Team coordination • Progress visibility • Delivery tracking</p>
+
+                <div class="analogy-box" style="border-color: var(--accent-automation);">
+                    <h4 class="highlight">💼 Professional Meaning:</h4>
+                    <p>Projects = engineering management tool used by <strong>Tech leads • Managers • Product owners • DevOps teams</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Actions -->
+        <section id="actions">
+            <div class="card reveal">
+                <div class="section-tag">Automation</div>
+                <h2>⚙️ GitHub Actions (CI/CD Intro)</h2>
+                <h3>🧠 Simple Meaning:</h3>
+                <p>GitHub Actions = automation system. It makes GitHub do work for you.</p>
+
+                <div class="analogy-box">
+                    <h4 class="highlight">🌍 Analogy: Robot worker 🤖</h4>
+                    <p>That works when code changes.</p>
+                </div>
+
+                <h3 class="automation-text">🧠 Real Flow:</h3>
+                <div class="action-flow">
+                    <div class="flow-node">Push code</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Action runs</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Tests</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Build</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Deploy</div>
+                </div>
+
+                <h3>🧪 Use Cases:</h3>
+                <p>Auto testing • Auto building • Auto deployment • Linting • Security scanning • Code formatting • Auto checks</p>
+
+                <div class="analogy-box" style="background: rgba(139, 92, 246, 0.05); border-color: var(--accent-automation);">
+                    <h4 class="automation-text">💼 Real Company Example:</h4>
+                    <p>When developer pushes code: <span class="success-text">✅ Tests run automatically</span> | <span class="success-text">✅ Build happens</span> | <span class="success-text">✅ App deploys</span> | <span class="success-text">✅ Checks run</span></p>
+                    <p class="mt-4"><strong>🧠 Professional Term:</strong> CI/CD (Continuous Integration / Continuous Deployment)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Wiki -->
+        <section id="wiki">
+            <div class="card reveal">
+                <div class="section-tag">Documentation</div>
+                <h2>📚 Wiki</h2>
+                <h3>🧠 Simple Meaning:</h3>
+                <p>Wiki = project documentation space.</p>
+
+                <div class="analogy-box">
+                    <h4 class="highlight">🌍 Analogy:</h4>
+                    <p>User manual + knowledge base 📖</p>
+                </div>
+
+                <h3>🧪 Use Cases:</h3>
+                <p>Setup guides • API docs • Architecture docs • Contribution rules • Team standards • Onboarding docs • System design docs</p>
+
+                <div class="terminal" style="margin-top: 2rem;">
+                    <div class="terminal-body" style="font-size: 0.9rem; opacity: 0.8;">
+                        Wiki Home:<br>
+                        1. How to run project<br>
+                        2. How to contribute<br>
+                        3. How system works<br>
+                        4. Architecture diagram<br>
+                        5. API structure
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Releases & Tags -->
+        <section id="releases">
+            <div class="card reveal">
+                <div class="section-tag">Versioning</div>
+                <h2>🚀 Releases</h2>
+                <h3>🧠 Simple Meaning:</h3>
+                <p>Releases = official published versions of your project.</p>
+
+                <div class="analogy-box">
+                    <h4 class="highlight">🌍 Analogy: App versions on Play Store 📱</h4>
+                    <p>v1.0 • v1.1 • v2.0</p>
+                </div>
+
+                <div class="feature-grid" style="margin: 2rem 0;">
+                    <div class="feature-item">
+                        <h4 class="highlight">Release v1.0</h4>
+                        <p style="font-size: 0.85rem;">First stable product</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4 class="highlight">Release v1.1</h4>
+                        <p style="font-size: 0.85rem;">Bug fixes</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4 class="highlight">Release v2.0</h4>
+                        <p style="font-size: 0.85rem;">Major upgrade</p>
+                    </div>
+                </div>
+
+                <hr style="opacity: 0.1; margin: 3rem 0;">
+
+                <h2>🏷️ Tags</h2>
+                <h3>🧠 Simple Meaning:</h3>
+                <p>Tags = labels for specific commits (versions).</p>
+
+                <div class="analogy-box">
+                    <h4 class="highlight">🌍 Analogy: Bookmark in a book 📌</h4>
+                    <p>Marking important pages.</p>
+                </div>
+                
+                <p><strong>🧪 Use Cases:</strong> Version marking • Release points • Stable snapshots • Deployment versions • Rollback points</p>
+            </div>
+        </section>
+
+        <!-- Mental Model -->
+        <section id="mental-model">
+            <div class="card reveal">
+                <div class="section-tag">Synthesis</div>
+                <h2>🧠 Big Picture Mental Model</h2>
+                <div class="feature-grid">
+                    <div class="feature-item">Code ➔ <strong>Repo</strong></div>
+                    <div class="feature-item">Tasks ➔ <strong>Issues</strong></div>
+                    <div class="feature-item">Planning ➔ <strong>Projects</strong></div>
+                    <div class="feature-item">Automation ➔ <strong>Actions</strong></div>
+                    <div class="feature-item">Docs ➔ <strong>Wiki</strong></div>
+                    <div class="feature-item">Versions ➔ <strong>Releases</strong></div>
+                    <div class="feature-item">Milestones ➔ <strong>Tags</strong></div>
+                </div>
+
+                <div class="analogy-box" style="text-align: center; border-left: none; border-top: 4px solid var(--accent-primary);">
+                    <h3 class="highlight">🧑‍🏫 Mentor Truth</h3>
+                    <p style="font-size: 1.25rem; margin-top: 10px;">GitHub is not for coders. <span class="highlight">GitHub is for product teams.</span></p>
+                    <p style="font-size: 0.9rem; opacity: 0.7; margin-top: 15px;">It manages: Code • People • Process • Planning • Automation • Documentation • Delivery • Releases • Systems • Scaling</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Company Mapping -->
+        <section id="mapping">
+            <div class="card reveal">
+                <div class="section-tag">Industry Context</div>
+                <h2>🏢 Real Company Mapping</h2>
+                <div class="mapping-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>GitHub Feature</th>
+                                <th>Real Company Equivalent</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Issues</td>
+                                <td>Jira</td>
+                            </tr>
+                            <tr>
+                                <td>Projects</td>
+                                <td>Trello / Scrum board</td>
+                            </tr>
+                            <tr>
+                                <td>Actions</td>
+                                <td>Jenkins / CI</td>
+                            </tr>
+                            <tr>
+                                <td>Wiki</td>
+                                <td>Confluence</td>
+                            </tr>
+                            <tr>
+                                <td>Releases</td>
+                                <td>Product releases</td>
+                            </tr>
+                            <tr>
+                                <td>Tags</td>
+                                <td>Version control</td>
+                            </tr>
+                            <tr>
+                                <td>PRs</td>
+                                <td>Code review system</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="terminal" style="background: linear-gradient(rgba(0, 242, 254, 0.05), transparent);">
+                    <div class="terminal-body" style="text-align: center; padding: 4rem;">
+                        <h3 style="color: #fff; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px;">🔥 Professional Identity Shift</h3>
+                        <div style="display: flex; justify-content: center; gap: 40px; margin-top: 2rem; align-items: center;">
+                            <div>
+                                <p style="opacity: 0.4; font-size: 0.8rem;">Before GitHub</p>
+                                <p>“It’s code hosting.”</p>
+                            </div>
+                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-primary);">→</div>
+                            <div>
+                                <p class="highlight" style="font-size: 0.8rem;">After GitHub</p>
+                                <p class="highlight">“It’s engineering infrastructure.”</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Career Relevance -->
+        <section id="career">
+            <div class="card reveal">
+                <h3 class="highlight" style="text-align: center;">🎯 Career Relevance</h3>
+                <p style="text-align: center; margin-bottom: 2rem;">If you master these:</p>
+                <div class="feature-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                    <div class="flow-node">Work in teams</div>
+                    <div class="flow-node">Manage projects</div>
+                    <div class="flow-node">Understand DevOps</div>
+                    <div class="flow-node">Product flow</div>
+                    <div class="flow-node">Automation</div>
+                    <div class="flow-node">Scale</div>
+                    <div class="flow-node">Engineering culture</div>
+                    <div class="flow-node" style="background: var(--accent-primary);">Industry-ready</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mini Practice -->
+        <section id="practice">
+            <div class="card reveal" style="border-style: dashed; border-color: var(--accent-primary);">
+                <div class="section-tag">Lab Simulation</div>
+                <h2>🧪 Mini Practice (Mental Simulation)</h2>
+                <p>Imagine a startup:</p>
+                <div class="terminal">
+                    <div class="terminal-body" style="font-size: 0.9rem;">
+                        Bug reported ➔ <span class="highlight">Issue</span><br>
+                        Feature planned ➔ <span class="highlight">Project</span><br>
+                        Code written ➔ <span class="highlight">Branch</span><br>
+                        PR created ➔ <span class="highlight">Review</span><br>
+                        Code merged ➔ <span class="highlight">Main</span><br>
+                        Tests run ➔ <span class="highlight">Actions</span><br>
+                        Version published ➔ <span class="highlight">Release</span><br>
+                        Version marked ➔ <span class="highlight">Tag</span><br>
+                        Docs updated ➔ <span class="highlight">Wiki</span>
+                    </div>
+                </div>
+                <p class="mt-4" style="text-align: center; font-weight: 800;">This is real product engineering flow.</p>
+            </div>
+
+            <div class="analogy-box" style="text-align: center; background: rgba(0, 242, 254, 0.02);">
+                <h3 class="highlight">🧭 Mentor Guidance</h3>
+                <p style="font-size: 1.15rem; margin-top: 10px;">Learning GitHub features = learning software engineering systems.</p>
+                <p style="opacity: 0.6; font-size: 0.9rem;">Not tools • Not commands • Not UI.</p>
+                <p class="highlight" style="font-size: 1.3rem; margin-top: 10px;">You’re learning how real products are built.</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 Product Engineering Ecosystem Guide. All content preserved with professional integrity.</p>
+        </footer>
+    </main>
+</div>
+
+<script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    window.onload = () => {
+        // Hero Animation
+        gsap.from(".hero-title", { opacity: 0, y: 50, duration: 1, ease: "power4.out" });
+        gsap.from(".hero-subtitle", { opacity: 0, y: 30, duration: 1, delay: 0.3, ease: "power4.out" });
+
+        // Scroll Progress
+        window.onscroll = () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            updateActiveLink();
+        };
+
+        // Reveal animations
+        gsap.utils.toArray(".reveal").forEach(card => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                opacity: 0,
+                y: 60,
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+    };
+
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    function updateActiveLink() {
+        let current = "";
+        sections.forEach((section) => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 300) {
+                current = section.getAttribute("id");
+            }
+        });
+
+        navLinks.forEach((link) => {
+            link.classList.remove("active");
+            if (link.getAttribute("href").includes(current)) {
+                link.classList.add("active");
+            }
+        });
+    }
+</script>
+</body>
+</html>

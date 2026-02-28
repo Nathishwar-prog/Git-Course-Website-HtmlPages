@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Team Workflow | Industry Engineering</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #020205;
+            --card-bg: rgba(15, 15, 20, 0.8);
+            --accent-primary: #00f2fe;
+            --accent-team: #7c3aed;
+            --accent-danger: #ef4444;
+            --accent-success: #10b981;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --terminal-bg: #0a0a0c;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-blur: blur(25px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* --- Progress Bar --- */
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            z-index: 2000;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-team), var(--accent-primary));
+            box-shadow: 0 0 15px var(--accent-primary);
+        }
+
+        /* --- Layout --- */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 320px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            padding: 3.5rem 2rem;
+            border-right: 1px solid var(--border-color);
+            background: rgba(2, 2, 5, 0.95);
+            backdrop-filter: var(--glass-blur);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar { display: flex; }
+        }
+
+        .sidebar-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--accent-team);
+            margin-bottom: 2.5rem;
+            font-weight: 800;
+        }
+
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: 0.6rem; }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-link.active {
+            color: var(--accent-primary);
+            background: rgba(0, 242, 254, 0.06);
+            font-weight: 600;
+        }
+
+        /* --- Content area --- */
+        .content-area {
+            flex: 1;
+            padding: 0;
+            max-width: 100%;
+        }
+
+        section {
+            padding: 6rem 2.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- Hero --- */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, #fff 40%, var(--accent-team) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.35rem;
+            color: var(--text-muted);
+            max-width: 800px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 36px;
+            padding: 4rem;
+            backdrop-filter: var(--glass-blur);
+            position: relative;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.8);
+        }
+
+        .section-tag {
+            display: inline-flex;
+            padding: 6px 14px;
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--accent-team);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+
+        /* --- MacBook Terminal --- */
+        .terminal {
+            background: var(--terminal-bg);
+            border-radius: 20px;
+            margin: 2rem 0;
+            border: 1px solid rgba(255,255,255,0.06);
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .terminal-header {
+            background: #1c1c1e;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background: #ff5f57; }
+        .yellow { background: #ffbc2e; }
+        .green { background: #28c840; }
+
+        .terminal-title {
+            margin-left: auto;
+            margin-right: auto;
+            color: #555;
+            font-size: 0.75rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .terminal-body {
+            padding: 28px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+
+        .prompt { color: var(--accent-primary); margin-right: 12px; font-weight: bold; }
+        .string { color: var(--accent-success); }
+        .comment { color: #64748b; font-style: italic; }
+
+        /* --- Visual Logic --- */
+        .branch-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 3rem 0;
+            padding: 2rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: 24px;
+        }
+
+        .branch-line {
+            height: 40px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .line-main { border: 1px solid var(--accent-team); color: var(--accent-team); }
+        .line-feature { border: 1px dashed var(--accent-primary); margin-left: 40px; color: var(--accent-primary); }
+
+        .analogy-box {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 4px solid var(--accent-team);
+            padding: 2rem;
+            margin: 3rem 0;
+            border-radius: 0 20px 20px 0;
+        }
+
+        /* --- PR Heart --- */
+        .pr-heart {
+            text-align: center;
+            padding: 3rem;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            margin: 3rem auto;
+            width: fit-content;
+        }
+
+        .heart-icon {
+            font-size: 4rem;
+            animation: heartbeat 1.5s ease infinite;
+            display: block;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* --- Comparison Boxes --- */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .comp-card {
+            padding: 2rem;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .comp-bad { background: rgba(239, 68, 68, 0.03); border-color: rgba(239, 68, 68, 0.2); }
+        .comp-good { background: rgba(16, 185, 129, 0.03); border-color: rgba(16, 185, 129, 0.2); }
+
+        /* --- Conflict Visual --- */
+        .conflict-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 2rem 0;
+        }
+
+        .conflict-marker {
+            padding: 10px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--accent-danger);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            border-radius: 8px;
+        }
+
+        /* --- Utils --- */
+        .highlight { color: var(--accent-primary); font-weight: 700; }
+        .team-text { color: var(--accent-team); }
+        .success-text { color: var(--accent-success); }
+        .danger-text { color: var(--accent-danger); }
+
+        footer {
+            text-align: center;
+            padding: 5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            opacity: 0.4;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-grid { grid-template-columns: 1fr; }
+            .card { padding: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="progress-container">
+    <div id="progress-bar"></div>
+</div>
+
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-label">Module 07</div>
+        <nav>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#intro" class="nav-link active">Team Simulation</a></li>
+                <li class="nav-item"><a href="#scenario" class="nav-link">Scenario & Structure</a></li>
+                <li class="nav-item"><a href="#flow" class="nav-link">Step-by-Step Flow</a></li>
+                <li class="nav-item"><a href="#pr" class="nav-link">Pull Requests (PR)</a></li>
+                <li class="nav-item"><a href="#review" class="nav-link">Code Review</a></li>
+                <li class="nav-item"><a href="#conflicts" class="nav-link">Conflict Resolution</a></li>
+                <li class="nav-item"><a href="#discipline" class="nav-link">VC Discipline</a></li>
+                <li class="nav-item"><a href="#identity" class="nav-link">Final Identity</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="content-area">
+        <!-- Hero Section -->
+        <section class="hero" id="intro">
+            <div class="section-tag">Engineering Culture</div>
+            <h1 class="hero-title">Real Team Workflow Simulation</h1>
+            <p class="hero-subtitle">(How professional teams actually work together using GitHub)</p>
+            <p style="margin-top: 2rem; font-size: 1.25rem;">This is real-world engineering, not tutorials. <span class="highlight">This is how companies build products safely, at scale. 🧑‍💻🏢</span></p>
+        </section>
+
+        <!-- Scenario -->
+        <section id="scenario">
+            <div class="card reveal">
+                <div class="section-tag">The Context</div>
+                <h2>🧠 Scenario</h2>
+                <p>You and 3 developers working on one project:</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 2rem;">
+                    <div class="branch-line line-main" style="padding-left: 15px;">👤 You → Login</div>
+                    <div class="branch-line line-main" style="padding-left: 15px;">👤 Dev A → Payment</div>
+                    <div class="branch-line line-main" style="padding-left: 15px;">👤 Dev B → Dashboard</div>
+                    <div class="branch-line line-main" style="padding-left: 15px;">👤 Dev C → Bug fixes</div>
+                </div>
+
+                <div class="analogy-box">
+                    <p>All on one project. One GitHub repository. One main branch. <span class="highlight">Many features in parallel.</span></p>
+                </div>
+
+                <h3 class="team-text mt-4">🌿 Workflow Structure</h3>
+                <div class="branch-visual">
+                    <div class="branch-line line-main">main (stable production code)</div>
+                    <div class="branch-line line-feature">├── feature-login (you)</div>
+                    <div class="branch-line line-feature">├── feature-payment (dev A)</div>
+                    <div class="branch-line line-feature">├── feature-dashboard (dev B)</div>
+                    <div class="branch-line line-feature">└── bugfix-auth (dev C)</div>
+                </div>
+                <p class="highlight" style="text-align: center;">Everyone works separately. No one touches main directly.</p>
+            </div>
+        </section>
+
+        <!-- Step by Step -->
+        <section id="flow">
+            <div class="card reveal">
+                <div class="section-tag">Process</div>
+                <h2>🔁 Step-by-Step Team Flow</h2>
+                
+                <div style="margin-top: 2rem;">
+                    <h3 class="team-text">1️⃣ Everyone pulls latest code</h3>
+                    <div class="terminal"><div class="terminal-body">git pull</div></div>
+                    <p><strong>👉 Everyone starts from the same base.</strong></p>
+                </div>
+
+                <div style="margin-top: 3rem;">
+                    <h3 class="team-text">2️⃣ Everyone creates their own branch</h3>
+                    <div class="terminal"><div class="terminal-body">git checkout -b feature-login</div></div>
+                    <p><strong>Each developer isolates their work.</strong></p>
+                </div>
+
+                <div style="margin-top: 3rem;">
+                    <h3 class="team-text">3️⃣ Everyone codes independently</h3>
+                    <p class="highlight">No interference. No overwriting. No chaos.</p>
+                </div>
+
+                <div style="margin-top: 3rem;">
+                    <h3 class="team-text">4️⃣ Everyone commits changes</h3>
+                    <div class="terminal">
+                        <div class="terminal-body">
+                            git add .<br>
+                            git commit -m "Add login validation"
+                        </div>
+                    </div>
+                    <p><strong>Work is saved as snapshots.</strong></p>
+                </div>
+
+                <div style="margin-top: 3rem;">
+                    <h3 class="team-text">5️⃣ Everyone pushes to GitHub</h3>
+                    <div class="terminal"><div class="terminal-body">git push</div></div>
+                    <p><strong>Now code is online.</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pull Requests -->
+        <section id="pr">
+            <div class="card reveal">
+                <div class="section-tag">Collaboration</div>
+                <h2>🔁 Pull Requests (PR) — The Heart of Teamwork</h2>
+                <div class="pr-heart">
+                    <span class="heart-icon">❤️</span>
+                    <h3 class="highlight">🧠 What is a Pull Request?</h3>
+                </div>
+                <p style="text-align: center;">A Pull Request is a <strong>request to merge</strong> your branch into main.</p>
+                <div class="analogy-box" style="text-align: center; border-left: none; border-top: 4px solid var(--accent-team);">
+                    <p>In human terms: <span class="highlight">“Hey team, I finished my work. Please review and approve it.”</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Code Review -->
+        <section id="review">
+            <div class="card reveal">
+                <div class="section-tag">Quality Control</div>
+                <h2>🔍 Code Review (Professional Culture)</h2>
+                <h3>🧠 Meaning:</h3>
+                <p>Team members review your code before it enters main branch. They check:</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 1.5rem 0;">
+                    <div class="branch-line line-main" style="justify-content: center; padding: 0;">Code quality</div>
+                    <div class="branch-line line-main" style="justify-content: center; padding: 0;">Bugs</div>
+                    <div class="branch-line line-main" style="justify-content: center; padding: 0;">Security</div>
+                    <div class="branch-line line-main" style="justify-content: center; padding: 0;">Logic</div>
+                    <div class="branch-line line-main" style="justify-content: center; padding: 0;">Performance</div>
+                    <div class="branch-line line-main" style="justify-content: center; padding: 0;">Standards</div>
+                </div>
+
+                <div class="analogy-box">
+                    <h4 class="highlight">🌍 Real-world analogy:</h4>
+                    <p>Doctor review before surgery 🏥. Double-check before big action.</p>
+                </div>
+
+                <h3 class="highlight mt-4">🧑‍💻 Why Code Review Matters</h3>
+                <div class="comparison-grid">
+                    <div class="comp-card comp-bad">
+                        <h4 class="danger-text">Without review:</h4>
+                        <ul style="list-style: none; font-size: 0.9rem; color: var(--accent-danger);">
+                            <li>❌ Bugs go live</li>
+                            <li>❌ Security issues</li>
+                            <li>❌ Bad architecture</li>
+                            <li>❌ Poor quality</li>
+                            <li>❌ Tech debt</li>
+                            <li>❌ Production failures</li>
+                        </ul>
+                    </div>
+                    <div class="comp-card comp-good">
+                        <h4 class="success-text">With review:</h4>
+                        <ul style="list-style: none; font-size: 0.9rem; color: var(--accent-success);">
+                            <li>✅ Clean code</li>
+                            <li>✅ Stable product</li>
+                            <li>✅ Learning culture</li>
+                            <li>✅ Knowledge sharing</li>
+                            <li>✅ Team quality</li>
+                            <li>✅ System reliability</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conflict Resolution -->
+        <section id="conflicts">
+            <div class="card reveal">
+                <div class="section-tag">Conflict Handling</div>
+                <h2>⚔️ Conflict Resolution</h2>
+                <h3>🧠 What is a conflict?</h3>
+                <p>When two people change the same part of the same file.</p>
+                
+                <div class="conflict-visual">
+                    <p style="font-size: 0.9rem; opacity: 0.7;">Example:</p>
+                    <div class="branch-line line-feature">You edit login.js</div>
+                    <div class="branch-line line-feature">Dev C edits login.js</div>
+                    <p class="danger-text">Git doesn't know which one to keep</p>
+                </div>
+
+                <h3 class="highlight mt-4">🔧 Conflict Resolution Process</h3>
+                <div class="terminal"><div class="terminal-body">git pull</div></div>
+                <p>Git says:</p>
+                <div class="conflict-marker">CONFLICT in login.js</div>
+
+                <h4 class="team-text mt-4">Human process:</h4>
+                <ul style="list-style: none; margin-left: 1rem;">
+                    <li>1. Open file</li>
+                    <li>2. See conflict markers</li>
+                    <li>3. Choose correct code</li>
+                    <li>4. Fix manually</li>
+                    <li>5. Save file</li>
+                </ul>
+                <div class="terminal">
+                    <div class="terminal-body">
+                        git add .<br>
+                        git commit
+                    </div>
+                </div>
+
+                <div class="analogy-box">
+                    <h4 class="highlight">🌍 Real-world analogy:</h4>
+                    <p>Two people editing same paragraph in a doc → Manual decision needed.</p>
+                </div>
+
+                <p class="highlight" style="text-align: center; font-size: 1.4rem;">🧠 Professional Truth: Conflicts are not errors. They are collaboration signals.</p>
+            </div>
+        </section>
+
+        <!-- Discipline -->
+        <section id="discipline">
+            <div class="card reveal">
+                <div class="section-tag">Developer Habits</div>
+                <h2>📜 Version Control Discipline</h2>
+                <p>This is developer professionalism. Rules teams follow:</p>
+
+                <div style="margin-top: 2rem;">
+                    <h4 class="highlight">🧱 Structure</h4>
+                    <p>One feature = one branch | One fix = one branch</p>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h4 class="highlight">📝 Clean commits</h4>
+                    <div class="terminal">
+                        <div class="terminal-body" style="color: var(--accent-success);">
+                            "Fix login bug"<br>
+                            "Add payment validation"<br>
+                            "Improve dashboard layout"
+                        </div>
+                    </div>
+                    <p style="opacity: 0.5;">Not: "update", "final", "fix", "test"</p>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h4 class="highlight">🔁 Workflow discipline</h4>
+                    <p class="team-text">Pull → Code → Commit → Push → PR → Review → Merge</p>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h4 class="highlight">🛡️ Protection rules</h4>
+                    <p style="font-size: 0.95rem;">Main branch protected • No direct push to main • PR required • Review required • CI checks required</p>
+                </div>
+
+                <div class="analogy-box" style="margin-top: 3rem; border-color: var(--accent-primary);">
+                    <h3 class="highlight">🧠 Why Version Control Discipline Matters</h3>
+                    <p>Because software is:</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                        <span class="branch-line line-main" style="padding: 5px 15px; height: auto;">Long-term</span>
+                        <span class="branch-line line-main" style="padding: 5px 15px; height: auto;">Complex</span>
+                        <span class="branch-line line-main" style="padding: 5px 15px; height: auto;">Scalable</span>
+                        <span class="branch-line line-main" style="padding: 5px 15px; height: auto;">Multi-team</span>
+                        <span class="branch-line line-main" style="padding: 5px 15px; height: auto;">Continuous</span>
+                        <span class="branch-line line-main" style="padding: 5px 15px; height: auto;">Critical</span>
+                    </div>
+                    <p class="highlight mt-4">This is not hobby code. This is system engineering.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mentor Truth -->
+        <section>
+            <div class="card reveal" style="border-color: var(--accent-team); text-align: center;">
+                <h2 class="team-text">🧑‍🏫 Mentor Truth</h2>
+                <p style="font-size: 1.3rem;">Companies don’t fail because of bad code. They fail because of:</p>
+                <p style="opacity: 0.6; margin: 10px 0;">❌ No process | ❌ No structure | ❌ No discipline | ❌ No review | ❌ No control</p>
+                <p class="highlight" style="font-size: 1.5rem;">GitHub workflow is the control system.</p>
+            </div>
+        </section>
+
+        <!-- Identity -->
+        <section id="identity">
+            <div class="card reveal" style="background: linear-gradient(to bottom right, rgba(124, 58, 237, 0.05), transparent);">
+                <div class="section-tag">Transformation</div>
+                <h2 style="text-align: center;">🔥 Real Team Identity Shift</h2>
+                <div style="display: flex; justify-content: center; gap: 40px; margin: 3rem 0; align-items: center;">
+                    <div style="text-align: center;">
+                        <p style="opacity: 0.4; font-size: 0.8rem;">Before</p>
+                        <p style="font-size: 1.2rem;">“I write code.”</p>
+                    </div>
+                    <div class="team-text" style="font-size: 2rem; font-weight: 800;">→</div>
+                    <div style="text-align: center;">
+                        <p class="highlight" style="font-size: 0.8rem;">After</p>
+                        <p class="highlight" style="font-size: 1.2rem;">“I contribute to a system.”</p>
+                    </div>
+                </div>
+
+                <h3 class="highlight" style="text-align: center;">🧠 Professional Engineering Model</h3>
+                <div class="branch-visual" style="flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px;">
+                    <span>Human</span> ➔ <span>Code</span> ➔ <span>Git</span> ➔ <span>GitHub</span> ➔ <span>Team</span> ➔ <span>CI/CD</span> ➔ <span>Production</span>
+                </div>
+                <p style="text-align: center; color: var(--text-muted);">GitHub is the bridge between: Individual developer, Team engineering, and System architecture.</p>
+            </div>
+        </section>
+
+        <!-- Skill Unlock -->
+        <section id="practice">
+            <div class="card reveal">
+                <h2 class="success-text" style="text-align: center;">🎯 Skill Unlock</h2>
+                <p style="text-align: center;">If you understand:</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1.5rem;">
+                    <div class="branch-line line-main">✅ Pull Requests</div>
+                    <div class="branch-line line-main">✅ Code Review</div>
+                    <div class="branch-line line-main">✅ Conflicts</div>
+                    <div class="branch-line line-main">✅ Branch discipline</div>
+                    <div class="branch-line line-main">✅ Workflow structure</div>
+                    <div class="branch-line line-main">✅ Team patterns</div>
+                </div>
+                <p class="highlight" style="text-align: center; margin-top: 2rem; font-size: 1.3rem;">You are no longer a beginner. You are a team-capable developer.</p>
+            </div>
+
+            <div class="card reveal mt-4" style="border-style: dashed; border-color: var(--accent-primary);">
+                <h3 class="highlight">🧪 Real Simulation Exercise</h3>
+                <p>Simulate team flow:</p>
+                <p style="font-size: 0.95rem; margin-top: 10px;">1️⃣ Create branch | 2️⃣ Make change | 3️⃣ Commit | 4️⃣ Push | 5️⃣ Create PR | 6️⃣ Review | 7️⃣ Merge | 8️⃣ Delete branch</p>
+                <p class="team-text" style="text-align: center; font-weight: 800; margin-top: 1.5rem;">This is real dev workflow training.</p>
+            </div>
+        </section>
+
+        <!-- Final Guidance -->
+        <section>
+            <div class="card reveal" style="text-align: center; background: rgba(0, 242, 254, 0.02);">
+                <h3 class="highlight">🧭 Mentor Guidance</h3>
+                <p>Learning Git is easy. Learning team engineering is rare.</p>
+                <p class="team-text" style="font-size: 1.4rem; font-weight: 800; margin-top: 10px;">You’re not learning commands. You’re learning professional software culture.</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 Team Workflow Architecture. Premium Industrial Guide.</p>
+        </footer>
+    </main>
+</div>
+
+<script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    window.onload = () => {
+        // Hero entry
+        gsap.from(".hero-title", { opacity: 0, y: 50, duration: 1.2, ease: "power4.out" });
+        gsap.from(".hero-subtitle", { opacity: 0, y: 30, duration: 1, delay: 0.4, ease: "power4.out" });
+
+        // Scroll Progress
+        window.onscroll = () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            updateActiveLink();
+        };
+
+        // Reveal animations
+        gsap.utils.toArray(".reveal").forEach(card => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                opacity: 0,
+                y: 60,
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+    };
+
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    function updateActiveLink() {
+        let current = "";
+        sections.forEach((section) => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 300) {
+                current = section.getAttribute("id");
+            }
+        });
+
+        navLinks.forEach((link) => {
+            link.classList.remove("active");
+            if (link.getAttribute("href").includes(current)) {
+                link.classList.add("active");
+            }
+        });
+    }
+</script>
+</body>
+</html>

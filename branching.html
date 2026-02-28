@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branching System | Professional Style</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #020204;
+            --card-bg: rgba(20, 20, 25, 0.7);
+            --accent-primary: #00f2fe;
+            --accent-purple: #a855f7;
+            --accent-green: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --terminal-bg: #0f172a;
+            --border-color: rgba(255, 255, 255, 0.06);
+            --glass-blur: blur(20px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* --- Progress Bar --- */
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            z-index: 2000;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-primary));
+            box-shadow: 0 0 15px var(--accent-primary);
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 320px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            padding: 3.5rem 2rem;
+            border-right: 1px solid var(--border-color);
+            background: rgba(2, 2, 4, 0.98);
+            backdrop-filter: var(--glass-blur);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar { display: flex; }
+        }
+
+        .sidebar-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent-purple);
+            margin-bottom: 2.5rem;
+            font-weight: 800;
+        }
+
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: 0.5rem; }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-link.active {
+            color: var(--accent-primary);
+            background: rgba(0, 242, 254, 0.06);
+            font-weight: 600;
+            box-shadow: inset 0 0 10px rgba(0, 242, 254, 0.05);
+        }
+
+        /* --- Main Content --- */
+        .content-area {
+            flex: 1;
+            padding: 0;
+            max-width: 100%;
+        }
+
+        section {
+            padding: 6rem 2.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- Hero --- */
+        .hero {
+            min-height: 75vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.08) 0%, transparent 70%);
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, #fff 40%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.35rem;
+            color: var(--text-muted);
+            max-width: 800px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 36px;
+            padding: 4rem;
+            backdrop-filter: var(--glass-blur);
+            position: relative;
+            box-shadow: 0 40px 80px -20px rgba(0,0,0,0.6);
+        }
+
+        /* --- Section Header Tag --- */
+        .section-tag {
+            display: inline-flex;
+            padding: 6px 14px;
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--accent-purple);
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- MacBook Terminal --- */
+        .terminal {
+            background: var(--terminal-bg);
+            border-radius: 20px;
+            margin: 2.5rem 0;
+            border: 1px solid rgba(255,255,255,0.06);
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .terminal-header {
+            background: #1e293b;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background: #ff5f57; }
+        .yellow { background: #ffbc2e; }
+        .green { background: #28c840; }
+
+        .terminal-title {
+            margin-left: auto;
+            margin-right: auto;
+            color: #64748b;
+            font-size: 0.75rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .terminal-body {
+            padding: 28px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+
+        .prompt { color: var(--accent-primary); margin-right: 12px; font-weight: bold; }
+        .command { color: #fff; }
+        .comment { color: #64748b; font-style: italic; }
+
+        /* --- Branching Tree Visualization --- */
+        .branch-visual {
+            background: rgba(0,0,0,0.3);
+            border-radius: 24px;
+            padding: 3rem;
+            margin: 3rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+
+        .branch-line {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding-left: 100px;
+        }
+
+        .branch-line::before {
+            content: attr(data-label);
+            position: absolute;
+            left: 0;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .main-line { background: var(--accent-purple); box-shadow: 0 0 10px rgba(168, 85, 247, 0.3); }
+        .feature-line { background: var(--accent-primary); margin-left: 60px; width: calc(100% - 60px); }
+
+        /* --- Analogy Card --- */
+        .analogy-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .analogy-item {
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .analogy-item h4 {
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+        }
+
+        /* --- Workflow Stepper --- */
+        .workflow-stepper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 2rem;
+        }
+
+        .step-node {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .step-node:hover {
+            border-color: var(--accent-primary);
+            background: rgba(0, 242, 254, 0.04);
+            transform: translateX(10px);
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-purple);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        /* --- Sacred Main Protection --- */
+        .sacred-main {
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.05), transparent);
+            padding: 3rem;
+            border-radius: 32px;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .shield-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        /* --- Pro Habits List --- */
+        .habits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2.5rem;
+        }
+
+        .habit-pill {
+            padding: 12px 20px;
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- Practice Block --- */
+        .practice-block {
+            border: 2px dashed var(--accent-primary);
+            border-radius: 24px;
+            padding: 3rem;
+            margin-top: 4rem;
+        }
+
+        /* --- Utilities --- */
+        .highlight { color: var(--accent-primary); font-weight: 700; }
+        .purple-text { color: var(--accent-purple); }
+        .mt-4 { margin-top: 1.5rem; }
+
+        footer {
+            text-align: center;
+            padding: 5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            opacity: 0.4;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .analogy-grid { grid-template-columns: 1fr; }
+            .card { padding: 2.5rem; }
+            .branch-visual { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="progress-container">
+    <div id="progress-bar"></div>
+</div>
+
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-label">Module 06</div>
+        <nav>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#intro" class="nav-link active">Branching System</a></li>
+                <li class="nav-item"><a href="#concepts" class="nav-link">Feature Branches</a></li>
+                <li class="nav-item"><a href="#analogy" class="nav-link">The Analogy</a></li>
+                <li class="nav-item"><a href="#safety" class="nav-link">Safe Dev</a></li>
+                <li class="nav-item"><a href="#collaboration" class="nav-link">Teamwork</a></li>
+                <li class="nav-item"><a href="#merge" class="nav-link">Merge Flow</a></li>
+                <li class="nav-item"><a href="#mentor" class="nav-link">Mentor Truths</a></li>
+                <li class="nav-item"><a href="#habits" class="nav-link">Pro Habits</a></li>
+                <li class="nav-item"><a href="#practice" class="nav-link">Practice Lab</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="content-area">
+        <!-- Hero Section -->
+        <section class="hero" id="intro">
+            <div class="section-tag">Professional Architecture</div>
+            <h1 class="hero-title">Branching System</h1>
+            <p class="hero-subtitle">(How real teams build features safely)</p>
+            <p style="margin-top: 2rem; font-size: 1.25rem;">This is where you move from solo coding to <span class="highlight">professional team development 🧑‍💻🤝</span></p>
+            <p class="purple-text" style="font-weight: 800; font-size: 1.1rem; margin-top: 1rem;">Branching = the backbone of scalable software.</p>
+        </section>
+
+        <!-- Creating Feature Branch -->
+        <section id="concepts">
+            <div class="card reveal">
+                <div class="section-tag">Core Workflow</div>
+                <h2>🧠 Creating a Feature Branch</h2>
+                
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+                        <div class="terminal-title">bash — branching</div>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="line"><span class="prompt">$</span>git branch feature-login</div>
+                        <div class="line"><span class="prompt">$</span>git checkout feature-login</div>
+                        <div class="line" style="margin-top: 10px;"><span class="comment"># OR (shortcut):</span></div>
+                        <div class="line"><span class="prompt">$</span>git checkout -b feature-login</div>
+                    </div>
+                </div>
+
+                <div class="analogy-box">
+                    <h3 class="highlight">🧠 Simple Meaning</h3>
+                    <p>You just created a separate working path for a feature. Now you are not working on main. <span class="highlight">You are working on feature-login.</span></p>
+                </div>
+
+                <div style="margin-top: 3rem;">
+                    <h3 class="purple-text">🌱 What is a Feature Branch?</h3>
+                    <p><strong>🧠 Definition:</strong> A feature branch is a branch created to build one specific feature.</p>
+                    <p><strong>Examples:</strong></p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+                        <span class="habit-pill" style="color: var(--accent-primary); border-color: var(--accent-primary); background: rgba(0,242,254,0.05);">feature-login</span>
+                        <span class="habit-pill" style="color: var(--accent-primary); border-color: var(--accent-primary); background: rgba(0,242,254,0.05);">feature-payment</span>
+                        <span class="habit-pill" style="color: var(--accent-primary); border-color: var(--accent-primary); background: rgba(0,242,254,0.05);">feature-profile</span>
+                        <span class="habit-pill" style="color: var(--accent-primary); border-color: var(--accent-primary); background: rgba(0,242,254,0.05);">feature-dashboard</span>
+                        <span class="habit-pill" style="color: #ff5f57; border-color: #ff5f57; background: rgba(255,95,87,0.05);">bugfix-auth</span>
+                        <span class="habit-pill" style="color: #ffbc2e; border-color: #ffbc2e; background: rgba(255,188,46,0.05);">hotfix-crash</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analogy -->
+        <section id="analogy">
+            <div class="card reveal">
+                <div class="section-tag">Conceptual Logic</div>
+                <h2>🌍 Real-World Analogy</h2>
+                
+                <div class="analogy-grid">
+                    <div class="analogy-item">
+                        <h4 class="purple-text">🏗️ Building Construction</h4>
+                        <p><strong>Main building</strong> = main branch</p>
+                        <p><strong>New room</strong> = feature-login branch</p>
+                    </div>
+                    <div class="analogy-item">
+                        <h4 class="highlight">The Strategy</h4>
+                        <p>You don’t break the main building to build a room.</p>
+                        <p class="highlight" style="margin-top: 10px;">You build separately → test → then connect.</p>
+                    </div>
+                </div>
+
+                <div class="branch-visual">
+                    <div class="branch-line main-line" data-label="Main"></div>
+                    <div class="branch-line feature-line" data-label="Feature"></div>
+                    <div class="branch-line main-line" data-label="Main"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Safety Comparison -->
+        <section id="safety">
+            <div class="card reveal">
+                <div class="section-tag">Risk Management</div>
+                <h2>🛡️ Safe Development</h2>
+                <div class="analogy-grid">
+                    <div style="background: rgba(255,95,87,0.03); border: 1px solid rgba(255,95,87,0.1); padding: 2rem; border-radius: 20px;">
+                        <h4 style="color: #ff5f57;">Without branches:</h4>
+                        <ul style="list-style: none; color: #ff5f57; font-size: 0.9rem;">
+                            <li>❌ Main code breaks</li>
+                            <li>❌ App crashes</li>
+                            <li>❌ Users affected</li>
+                            <li>❌ Team blocked</li>
+                            <li>❌ Production issues</li>
+                        </ul>
+                    </div>
+                    <div style="background: rgba(16,185,129,0.03); border: 1px solid rgba(16,185,129,0.1); padding: 2rem; border-radius: 20px;">
+                        <h4 style="color: var(--accent-green);">With branches:</h4>
+                        <ul style="list-style: none; color: var(--accent-green); font-size: 0.9rem;">
+                            <li>✅ Main is stable</li>
+                            <li>✅ Features built safely</li>
+                            <li>✅ Bugs isolated</li>
+                            <li>✅ Testing possible</li>
+                            <li>✅ Risk controlled</li>
+                            <li>✅ Rollback easy</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Collaboration -->
+        <section id="collaboration">
+            <div class="card reveal">
+                <div class="section-tag">Scaling Teams</div>
+                <h2>🤝 Team Collaboration</h2>
+                <p>In real teams:</p>
+                <div class="workflow-stepper">
+                    <div class="step-node"><div class="step-icon">1</div> <strong>Dev 1</strong> → feature-login</div>
+                    <div class="step-node"><div class="step-icon">2</div> <strong>Dev 2</strong> → feature-payment</div>
+                    <div class="step-node"><div class="step-icon">3</div> <strong>Dev 3</strong> → feature-dashboard</div>
+                    <div class="step-node"><div class="step-icon">4</div> <strong>Dev 4</strong> → bugfix-auth</div>
+                </div>
+                <p class="highlight" style="text-align: center; margin-top: 2rem; font-size: 1.3rem;">All work in parallel. No overwriting. No chaos. No blocking.</p>
+
+                <div class="branch-visual" style="align-items: flex-start; gap: 10px;">
+                    <div class="purple-text" style="font-weight: 800;">🌳 Parallel Development Tree</div>
+                    <div class="terminal" style="margin: 0; background: none; box-shadow: none; border: none;">
+                        <div class="terminal-body" style="padding: 0;">
+                            main (stable)<br>
+                            &nbsp;├── feature-login<br>
+                            &nbsp;├── feature-payment<br>
+                            &nbsp;├── bugfix-auth<br>
+                            &nbsp;└── feature-dashboard
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Merge Section -->
+        <section id="merge">
+            <div class="card reveal">
+                <div class="section-tag">Integration</div>
+                <h2>🔀 Merge (Bring Feature into Main)</h2>
+                
+                <div class="terminal">
+                    <div class="terminal-body">
+                        <div class="line"><span class="prompt">$</span>git checkout main</div>
+                        <div class="line"><span class="prompt">$</span>git merge feature-login</div>
+                    </div>
+                </div>
+
+                <div class="analogy-box">
+                    <h3 class="highlight">🧠 Simple Meaning</h3>
+                    <p>Add the feature into the main project.</p>
+                    <p class="mt-4"><strong>🌍 Real-World Analogy:</strong> Attach new room to building 🏠. Feature is complete → tested → verified → merged.</p>
+                </div>
+
+                <h4 class="highlight" style="text-align: center; margin-top: 3rem;">🔄 Merge Flow Visual</h4>
+                <div class="terminal" style="background: rgba(0,0,0,0.2); box-shadow: none;">
+                    <div class="terminal-body" style="text-align: center;">
+                        feature-login  ─────┐<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="highlight">main (with login feature)</span><br>
+                        main ───────────────┘
+                    </div>
+                </div>
+
+                <div class="workflow-stepper" style="margin-top: 3rem;">
+                    <h3 class="highlight">🧠 Professional Workflow</h3>
+                    <div class="step-node">Create branch → Build feature → Commit changes → Test feature → Merge into main → Deploy</div>
+                    <p style="text-align: center; font-style: italic; opacity: 0.6;">This is industry standard flow.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mentor Truths -->
+        <section id="mentor">
+            <div class="sacred-main reveal">
+                <span class="shield-icon">🛡️</span>
+                <h3 class="purple-text" style="font-size: 2rem;">🧑‍🏫 Mentor Explanation</h3>
+                <p style="margin-top: 1rem; font-size: 1.3rem;">Branching exists because: <span class="highlight">Production code must be protected.</span></p>
+                
+                <div class="analogy-grid" style="margin-top: 2rem;">
+                    <div style="background: rgba(168, 85, 247, 0.05); padding: 2rem; border-radius: 20px;">
+                        <h4 class="purple-text">Main branch = sacred</h4>
+                        <p style="font-size: 0.9rem; color: #fff;">Stable • Deployable • Trusted • Protected</p>
+                    </div>
+                    <div style="background: rgba(0, 242, 254, 0.05); padding: 2rem; border-radius: 20px;">
+                        <h4 class="highlight">Features = experimental</h4>
+                        <p style="font-size: 0.9rem; color: #fff;">Testable • Isolated • Removable • Safe</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 3rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+                    <h4 class="purple-text">💼 Real Company Reality</h4>
+                    <p style="font-size: 0.9rem;">In real companies:</p>
+                    <p style="opacity: 0.5;">❌ No one codes directly on main | ❌ No experiments on main | ❌ No breaking changes on main</p>
+                    <p class="highlight" style="margin-top: 10px;">Only: ✅ Reviewed code | ✅ Tested code | ✅ Approved code | ✅ Verified code goes to main.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Terminology & Habits -->
+        <section id="habits">
+            <div class="card reveal">
+                <div class="section-tag">Glossary</div>
+                <h2>🧠 Professional Terms You Just Learned</h2>
+                <div class="habits-grid">
+                    <span class="habit-pill" style="color: #fff; background: rgba(255,255,255,0.05);">Feature branch strategy</span>
+                    <span class="habit-pill" style="color: #fff; background: rgba(255,255,255,0.05);">Isolated development</span>
+                    <span class="habit-pill" style="color: #fff; background: rgba(255,255,255,0.05);">Parallel workflow</span>
+                    <span class="habit-pill" style="color: #fff; background: rgba(255,255,255,0.05);">Safe integration</span>
+                    <span class="habit-pill" style="color: #fff; background: rgba(255,255,255,0.05);">Controlled merging</span>
+                    <span class="habit-pill" style="color: #fff; background: rgba(255,255,255,0.05);">Stable mainline</span>
+                    <span class="habit-pill" style="color: #fff; background: rgba(255,255,255,0.05);">Production safety</span>
+                </div>
+
+                <div style="margin-top: 4rem;">
+                    <h2 class="purple-text">🔥 Pro Developer Habits</h2>
+                    <div class="habits-grid">
+                        <div class="habit-pill">✅ One feature = one branch</div>
+                        <div class="habit-pill">✅ One fix = one branch</div>
+                        <div class="habit-pill">✅ Clean branch names</div>
+                        <div class="habit-pill">✅ Short-lived branches</div>
+                        <div class="habit-pill">✅ Merge after testing</div>
+                        <div class="habit-pill">✅ Delete after merge</div>
+                        <div class="habit-pill">✅ Protect main branch</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Task -->
+        <section id="practice">
+            <div class="practice-block reveal">
+                <div class="section-tag">Hands-on Lab</div>
+                <h2>🧪 Practice Task (Real Simulation)</h2>
+                <div class="terminal">
+                    <div class="terminal-body">
+                        <div class="line"><span class="prompt">$</span>git checkout -b feature-about-page</div>
+                        <div class="line"><span class="prompt">$</span>touch about.html</div>
+                        <div class="line"><span class="prompt">$</span>echo <span class="string">"&lt;h1&gt;About Page&lt;/h1&gt;"</span> > about.html</div>
+                        <div class="line"><span class="prompt">$</span>git add .</div>
+                        <div class="line"><span class="prompt">$</span>git commit -m <span class="string">"Add about page"</span></div>
+                        <div class="line"><span class="prompt">$</span>git checkout main</div>
+                        <div class="line"><span class="prompt">$</span>git merge feature-about-page</div>
+                    </div>
+                </div>
+                <p class="highlight" style="text-align: center; font-size: 1.5rem;">You just did real professional workflow 🔥</p>
+                
+                <div class="terminal" style="margin-top: 3rem; background: linear-gradient(to right, rgba(0, 242, 254, 0.05), transparent);">
+                    <div class="terminal-body" style="text-align: center; padding: 4rem;">
+                        <h2 style="color: #fff;">🎯 Identity Upgrade</h2>
+                        <div style="display: flex; justify-content: center; gap: 40px; margin-top: 2rem;">
+                            <div>
+                                <p style="opacity: 0.4; font-size: 0.8rem;">Before</p>
+                                <p>“I code features.”</p>
+                            </div>
+                            <div class="purple-text" style="font-weight: 800;">→</div>
+                            <div>
+                                <p class="highlight" style="font-size: 0.8rem;">After</p>
+                                <p class="highlight">“I integrate features safely into systems.”</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary -->
+        <section>
+            <div class="card reveal" style="text-align: center;">
+                <h3 class="highlight">🧠 Why This Makes You Professional</h3>
+                <p style="color: var(--text-muted); margin-top: 1rem;">Because companies think in:</p>
+                <div class="habits-grid" style="justify-content: center;">
+                    <span class="habit-pill" style="background: none; border-color: var(--border-color); color: #fff;">Systems</span>
+                    <span class="habit-pill" style="background: none; border-color: var(--border-color); color: #fff;">Stability</span>
+                    <span class="habit-pill" style="background: none; border-color: var(--border-color); color: #fff;">Safety</span>
+                    <span class="habit-pill" style="background: none; border-color: var(--border-color); color: #fff;">Scalability</span>
+                    <span class="habit-pill" style="background: none; border-color: var(--border-color); color: #fff;">Collaboration</span>
+                    <span class="habit-pill" style="background: none; border-color: var(--border-color); color: #fff;">Reliability</span>
+                    <span class="habit-pill" style="background: none; border-color: var(--border-color); color: #fff;">Automation</span>
+                    <span class="habit-pill" style="background: none; border-color: var(--border-color); color: #fff;">Pipelines</span>
+                    <span class="habit-pill" style="background: none; border-color: var(--border-color); color: #fff;">Releases</span>
+                </div>
+                <p class="highlight" style="margin-top: 2rem;">Branching enables all of this.</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 Professional Git Architecture Series. Every line preserved with integrity.</p>
+        </footer>
+    </main>
+</div>
+
+<script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    window.onload = () => {
+        // Hero animation
+        gsap.from(".hero-title", { opacity: 0, scale: 0.8, duration: 1.2, ease: "power4.out" });
+        gsap.from(".hero-subtitle", { opacity: 0, y: 30, duration: 1, delay: 0.4, ease: "power4.out" });
+
+        // Scroll Progress
+        window.onscroll = () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            updateActiveLink();
+        };
+
+        // Reveal animations
+        gsap.utils.toArray(".reveal").forEach(card => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                opacity: 0,
+                y: 60,
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+    };
+
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    function updateActiveLink() {
+        let current = "";
+        sections.forEach((section) => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 300) {
+                current = section.getAttribute("id");
+            }
+        });
+
+        navLinks.forEach((link) => {
+            link.classList.remove("active");
+            if (link.getAttribute("href").includes(current)) {
+                link.classList.add("active");
+            }
+        });
+    }
+</script>
+</body>
+</html>
